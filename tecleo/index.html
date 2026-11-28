@@ -122,10 +122,10 @@ kbd{font:inherit;font-size:12px;padding:3px 8px;border-radius:7px;background:var
 #spark{display:block;margin-top:4px}
 .minis b small{font-size:12px;color:var(--sub);margin-left:8px}
 #r-time small{display:block;margin:2px 0 0}
-.eu-thirds{display:grid;grid-template-columns:repeat(3,minmax(90px,auto)) 1fr;gap:12px 32px;align-items:end;margin-bottom:26px}
-.eu-thirds b{display:block;font-family:var(--display,inherit);font-size:34px;font-weight:400;color:var(--accent);line-height:1.1}.eu-thirds small{color:var(--sub);font-size:12px}
-.eu-thirds b.eu-bad,.eu-bad{color:var(--err)}
-.eu-lost p{margin:4px 0 0}.eu-lost .eu-x{color:var(--sub);font-size:12px}
+.eu-thirds{display:grid;grid-template-columns:repeat(3,minmax(120px,auto)) 1fr;gap:12px 32px;align-items:end;margin-bottom:26px}
+.eu-thirds>div>b{display:block;font-family:var(--display,inherit);font-size:34px;font-weight:400;color:var(--accent);line-height:1.1}.eu-thirds small{color:var(--sub);font-size:12px}
+.eu-bad,.eu-thirds>div>b.eu-bad{color:var(--err)}
+.eu-lost p{margin:4px 0 0;max-width:46ch}.eu-lost p b{font-weight:500}.eu-lost .eu-x{color:var(--sub);font-size:12px}
 .eu-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:28px}
 .eu-part{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--alt);transition:transform .15s,background-color .2s}
 .eu-part:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--accent) 12%,var(--alt))}
@@ -826,16 +826,21 @@ function euSplits(){
   const n=S.words.length;if(n!==47||(cfg.eorder!=='route'&&cfg.eorder!=='random'))return '';
   const sp=noSpace()?0:1,seg=(a,b)=>{let t=0,c=0;for(let i=a;i<b;i++){t+=(S.wt[i]-(i?S.wt[i-1]:S.t0))/1000;c+=S.words[i].length+(i?sp:0)}return {t,c,ppm:c/5/(t/60)}};
   const th=[seg(0,16),seg(16,32),seg(32,47)];if(th.some(x=>!(x.t>0)))return '';
-  const rate=(th[0].c+th[1].c)/(th[0].t+th[1].t),lost=th[2].t-th[2].c/rate;
+  // the weakest third is measured against your pace in the other two, wherever it falls in the route
+  const wi=th.reduce((m,x,j)=>x.ppm<th[m].ppm?j:m,0),oth=th.filter((x,j)=>j!==wi),rate=oth.reduce((a,x)=>a+x.c,0)/oth.reduce((a,x)=>a+x.t,0),lost=th[wi].t-th[wi].c/rate;
   const hk='tecleo.eu.thirds'+euSuf(),h=store.get(hk,[]);h.push(th.map(x=>Math.round(x.ppm)));while(h.length>20)h.shift();store.set(hk,h);
   const avg=h.length>1?[0,1,2].map(j=>Math.round(h.reduce((a,r)=>a+r[j],0)/h.length)):null;
   const g={};for(let i=0;i<n;i++){const k=EU_PART_OF[EU_CODE[S.words[i]]];if(!k)continue;const dt=(S.wt[i]-(i?S.wt[i-1]:S.t0))/1000;
     (g[k]=g[k]||{t:0,c:0}).t+=dt;g[k].c+=S.words[i].length+(i?sp:0)}
   const parts=EU_PARTS.filter(p=>g[p.id]&&g[p.id].t>0).map(p=>({...p,ppm:g[p.id].c/5/(g[p.id].t/60),t:g[p.id].t})).sort((a,b)=>a.ppm-b.ppm);
-  const fmtLost=lost>.05?`<b class="eu-bad">${lost.toFixed(2)} s perdidos</b> respecto al ritmo de los dos primeros`:'sin pérdida: mantienes el ritmo hasta el final';
+  const R=[[0,16],[16,32],[32,47]],names=j=>S.words[R[j][0]]+' → '+S.words[R[j][1]-1],lbl=['países 1–16','17–32','33–47'];
+  const weak=lost>.3;
   return `<div class="eu-h"><span class="stat-l">ppm por tercio de la ruta</span></div>
-    <div class="eu-thirds">${th.map((x,j)=>`<div><span class="stat-l">${['países 1–16','17–32','33–47'][j]}</span><b${j===2&&lost>.05?' class="eu-bad"':''}>${Math.round(x.ppm)}</b><small>${x.t.toFixed(2)} s</small></div>`).join('')}
-      <div class="eu-lost"><span class="stat-l">último tercio</span><p>${fmtLost}.</p>${avg?`<p class="eu-x">media de tus últimos ${h.length}: ${avg.join(' · ')} ppm</p>`:''}</div></div>
+    <div class="eu-thirds">${th.map((x,j)=>`<div><span class="stat-l">${lbl[j]}</span><b${weak&&j===wi?' class="eu-bad"':''}>${Math.round(x.ppm)}</b><small>${x.t.toFixed(2)} s · ${names(j)}</small></div>`).join('')}
+      <div class="eu-lost">${weak
+        ?`<span class="stat-l">aquí se te va el tiempo</span><p>El tercio <b class="eu-bad">${lbl[wi].replace('países ','')}</b> te cuesta <b class="eu-bad">${lost.toFixed(1)} s</b>: es lo que ganarías yendo en él a tu ritmo del resto.</p>`
+        :`<span class="stat-l">ritmo</span><p>Los tres tercios van parejos: ninguno te cuesta tiempo.</p>`}
+      ${avg?`<p class="eu-x">media de tus últimos ${h.length} intentos por tercio: ${avg.join(' · ')} ppm</p>`:''}</div></div>
     <div class="eu-h"><span class="stat-l">ppm por grupo · de más lento a más rápido</span></div>
     <div class="eu-parts">${parts.map((p,i)=>`<button type="button" class="eu-part${i===0?' slow':''}" data-part="${p.id}" title="Practicar este grupo"><span>${p.n}</span><b>${Math.round(p.ppm)}</b><small>${p.t.toFixed(2)} s · practicar →</small></button>`).join('')}</div>`;
 }
