@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volteo · OLL y PLL</title>
+<meta name="description" content="Los 57 OLL y 21 PLL del método Fridrich (CFOP) con su caso dibujado, y tu progreso de aprendizaje.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314161f'/%3E%3Crect x='8' y='8' width='7' height='7' rx='1.5' fill='%238fb4ff'/%3E%3Crect x='17' y='8' width='7' height='7' rx='1.5' fill='%235a607a'/%3E%3Crect x='8' y='17' width='7' height='7' rx='1.5' fill='%235a607a'/%3E%3Crect x='17' y='17' width='7' height='7' rx='1.5' fill='%238fb4ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14161f; --alt:#1c1f2b; --text:#e4e6f0; --sub:#5a607a; --accent:#8fb4ff; --err:#ff6b81;
+  --line:color-mix(in srgb,var(--sub) 30%,transparent);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.5;min-height:100vh;transition:background-color .45s,color .45s}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 28px}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.glow::before{content:"";position:absolute;width:52vw;height:52vw;left:-12vw;top:18%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 10%,transparent),transparent)}
+header,main{position:relative;z-index:1}
+
+header .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-top:26px;padding-bottom:10px}
+.mark{font-family:var(--display);font-style:italic;font-size:38px;line-height:1;color:var(--text);text-decoration:none;position:relative}
+.mark b{font-weight:400;color:var(--accent)}
+a.mark::after{content:"← cronómetro";position:absolute;left:100%;top:50%;margin-left:12px;transform:translate(-6px,-50%);opacity:0;white-space:nowrap;
+  font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.04em;color:var(--sub);pointer-events:none;transition:opacity .2s,transform .2s}
+a.mark:hover::after,a.mark:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--alt);border-radius:12px;padding:4px;gap:2px}
+.seg button{padding:6px 12px;border-radius:9px;color:var(--sub);transition:color .18s,background .18s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{color:var(--bg);background:var(--accent)}
+.seg.soft button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.hdr-r{margin-left:auto}
+
+/* progress */
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 30px}
+.pc{background:var(--alt);border-radius:18px;padding:18px 20px 16px}
+.pc .l{color:var(--sub);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.pc .n{font-family:var(--display);font-size:64px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;margin-top:6px}
+.pc .n small{font-size:.42em;color:var(--sub);margin-left:6px;font-family:var(--mono)}
+.bar{height:4px;border-radius:4px;background:var(--line);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform .35s cubic-bezier(.22,.9,.3,1)}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:22px}
+.tools input{background:var(--alt);border:0;border-radius:12px;padding:9px 14px;color:var(--text);min-width:220px}
+.tools input::placeholder{color:var(--sub)}
+.tools .note{color:var(--sub);font-size:12px;margin-left:auto}
+
+h2{font-family:var(--display);font-style:italic;font-weight:400;font-size:34px;margin:30px 0 4px;display:flex;align-items:baseline;gap:14px}
+h2 small{font-family:var(--mono);font-style:normal;font-size:12px;color:var(--sub)}
+h2:first-of-type{margin-top:6px}
+.sec-note{color:var(--sub);font-size:12px;margin:0 0 14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.case{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;background:var(--alt);border-radius:18px;padding:16px;transition:box-shadow .2s,background-color .45s}
+.case.done{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent)}
+.case .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.case .nm{font-family:var(--display);font-size:28px;line-height:1}
+.case .grp{color:var(--sub);font-size:11px;letter-spacing:.04em}
+.case svg{width:100%;max-width:150px;height:auto;justify-self:center;display:block}
+.alg{font-size:13px;line-height:1.6;word-spacing:.12em;overflow-wrap:anywhere;text-align:left;border-radius:8px;padding:2px 4px;margin:0 -4px;transition:background .15s}
+.alg:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.chk{display:flex;align-items:center;gap:9px;color:var(--sub);font-size:12px;cursor:pointer;user-select:none;padding-top:8px;border-top:1px solid var(--line)}
+.chk input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--sub);display:grid;place-items:center;cursor:pointer;transition:background .15s,box-shadow .15s}
+.chk input:checked{background:var(--accent);box-shadow:none}
+.chk input:checked::after{content:"";width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.case.done .chk{color:var(--accent)}
+.empty{color:var(--sub);padding:20px 0}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);opacity:0;background:var(--alt);color:var(--text);padding:8px 14px;border-radius:10px;font-size:12px;transition:opacity .2s,transform .2s;z-index:5;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--sub);font-size:12px;padding:40px 0 50px}
+@media (max-width:720px){.prog{grid-template-columns:1fr}.pc .n{font-size:52px}.tools .note{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <a class="mark" href="./">volteo<b>.</b></a>
+    <div class="seg" id="tab" role="group" aria-label="Conjunto">
+      <button type="button" data-v="all">todo</button><button type="button" data-v="oll">OLL</button><button type="button" data-v="pll">PLL</button>
+    </div>
+    <div class="hdr-r"><div class="seg soft" id="flt" role="group" aria-label="Filtro">
+      <button type="button" data-v="all">todos</button><button type="button" data-v="todo">pendientes</button><button type="button" data-v="done">aprendidos</button>
+    </div></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="prog">
+      <div class="pc"><div class="l">Total CFOP · OLL + PLL</div><div class="n" id="p-all"></div><div class="bar"><i id="b-all"></i></div></div>
+      <div class="pc"><div class="l">OLL · 57 casos</div><div class="n" id="p-oll"></div><div class="bar"><i id="b-oll"></i></div></div>
+      <div class="pc"><div class="l">PLL · 21 casos</div><div class="n" id="p-pll"></div><div class="bar"><i id="b-pll"></i></div></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar: 27, sune, Jb, T…" aria-label="Buscar caso" autocomplete="off">
+      <span class="note">Clic en el algoritmo para copiarlo · amarillo arriba, verde delante</span>
+    </div>
+    <div id="out"></div>
+    <footer>Los dibujos se generan simulando cada algoritmo sobre un cubo resuelto, así que el caso dibujado es exactamente el que resuelve. Flechas: a dónde tiene que ir cada pieza.</footer>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- shared palette (mapeo.cfg) ---------- */
+const PALETTES={medianoche:['#14161f','#1c1f2b','#e4e6f0','#5a607a','#8fb4ff','#ff6b81'],ambar:['#1d1a17','#27231e','#ede4d3','#7a6f5f','#f2b24a','#e5604d'],mar:['#0d2530','#123240','#d6ecef','#4f7785','#4fd6c4','#ff7a6b'],lavanda:['#221d2e','#2c2640','#ece6f7','#74698f','#c6a0ff','#ff7096'],bosque:['#141c17','#1b2620','#dbe6d6','#5c7364','#9bd67a','#f07a5a'],atardecer:['#2a1a24','#38222f','#fbe9dc','#8c6474','#ff8a5c','#ff4d7a'],nordico:['#2b303b','#343b48','#e5e9f0','#6f7a8f','#88c0d0','#d9727b'],carbon:['#111111','#1b1b1b','#f2f2f2','#5c5c5c','#ffffff','#ff5c5c'],papel:['#f2f0ea','#e6e3da','#26262b','#a3a097','#2f55d4','#d43d2f'],sakura:['#f7eef0','#efdfe3','#4a3540','#b99aa5','#d6457a','#8a2be2'],menta:['#e9f3ee','#d9e9e1','#1f3a30','#8fb0a2','#0f9d76','#d1493f'],oceano:['#0b1a2a','#10263b','#dbe8f5','#4e6a85','#5ec2ff','#ff7a85'],solar:['#002b36','#073642','#eee8d5','#5d7a83','#e0b326','#e5534b'],vampiro:['#282a36','#343746','#f8f8f2','#6a76a8','#bd93f9','#ff6e6e'],gruvbox:['#282828','#32302f','#ebdbb2','#7c6f64','#b8bb26','#fb4934'],neon:['#0d0b1a','#17142b','#f1eeff','#5d5885','#39ffb6','#ff4fa3'],cafe:['#1f1813','#2a211a','#eadbc8','#7d6a58','#d7b085','#e8715c'],pizarra:['#22272e','#2d333b','#cdd9e5','#66717e','#6cb6ff','#f47067'],ciruela:['#1d1420','#2a1c2e','#f1e4f3','#84698a','#e0a3ff','#ff8a65'],oliva:['#1b1c14','#25271c','#e6e6cf','#74775c','#c5cf6a','#e8784f'],contraste:['#000000','#111111','#ffffff','#6a6a6a','#ffd400','#ff4040'],arena:['#f4ede1','#e9dfcf','#3a3128','#958676','#b85f22','#b8323a'],cielo:['#eef4fb','#dde8f5','#1f2d3d','#7d91a8','#2672d6','#d6455d'],lino:['#f3f1e7','#e6e3d4','#2f3327','#8f8e78','#4f7d32','#c0503a'],tiza:['#ffffff','#f0f0f0','#111111','#8a8a8a','#1a1a1a','#e0352b']};
+const lum=h=>{const n=parseInt(h.slice(1),16);return (.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
+function applyLook(){
+  const m=store.get('mapeo.cfg',{}),c=m.palette==='custom'&&Array.isArray(m.custom)?m.custom:PALETTES[m.palette]||PALETTES.medianoche;
+  ['--bg','--alt','--text','--sub','--accent','--err'].forEach((k,i)=>document.documentElement.style.setProperty(k,c[i]));
+  document.documentElement.style.colorScheme=lum(c[0])<.5?'dark':'light';
+}
+addEventListener('storage',e=>{if(e.key==='mapeo.cfg')applyLook()});
+applyLook();
+
+/* ---------- cases ---------- */
+// [number, group, algorithm]
+const OLL=[
+[1,'Punto',"R U2 R2 F R F' U2 R' F R F'"],[2,'Punto',"r U r' U2 r U2 R' U2 R U' r'"],[3,'Punto',"r' R2 U R' U r U2 r' U M'"],[4,'Punto',"M U' r U2 r' U' R U' R' M'"],
+[17,'Punto',"R U R' U R' F R F' U2 R' F R F'"],[18,'Punto',"r U R' U R U2 r2 U' R U' R' U2 r"],[19,'Punto',"r' R U R U R' U' M' R' F R F'"],[20,'Punto',"r U R' U' M2 U R U' R' U' M'"],
+[21,'Cruz',"R U2 R' U' R U R' U' R U' R'"],[22,'Cruz',"R U2 R2 U' R2 U' R2 U2 R"],[23,'Cruz',"R2 D' R U2 R' D R U2 R"],[24,'Cruz',"r U R' U' r' F R F'"],
+[25,'Cruz',"F' r U R' U' r' F R"],[26,'Cruz',"R U2 R' U' R U' R'"],[27,'Cruz',"R U R' U R U2 R'"],
+[28,'Esquinas orientadas',"r U R' U' r' R U R U' R'"],[57,'Esquinas orientadas',"R U R' U' M' U R U' r'"],
+[51,'Línea',"F U R U' R' U R U' R' F'"],[52,'Línea',"R U R' U R U' B U' B' R'"],[55,'Línea',"R' F R U R U' R2 F' R2 U' R' U R U R'"],[56,'Línea',"r' U' r U' R' U R U' R' U R r' U r"],
+[31,'P',"R' U' F U R U' R' F' R"],[32,'P',"L U F' U' L' U L F L'"],[43,'P',"F' U' L' U L F"],[44,'P',"F U R U' R' F'"],
+[36,'W',"L' U' L U' L' U L U L F' L' F"],[38,'W',"R U R' U R U' R' U' R' F R F'"],
+[5,'Cuadrado',"l' U2 L U L' U l"],[6,'Cuadrado',"r U2 R' U' R U' r'"],
+[7,'Rayo pequeño',"r U R' U R U2 r'"],[8,'Rayo pequeño',"l' U' L U' L' U2 l"],[11,'Rayo pequeño',"r U R' U R' F R F' R U2 r'"],[12,'Rayo pequeño',"M' R' U' R U' R' U2 R U' R r'"],
+[39,'Rayo grande',"L F' L' U' L U F U' L'"],[40,'Rayo grande',"R' F R U R' U' F' U R"],
+[9,'Pez',"R U R' U' R' F R2 U R' U' F'"],[10,'Pez',"R U R' U R' F R F' R U2 R'"],[35,'Pez',"R U2 R2 F R F' R U2 R'"],[37,'Pez',"F R' F' R U R U' R'"],
+[13,'Caballo',"F U R U' R2 F' R U R U' R'"],[14,'Caballo',"R' F R U R' F' R F U' F'"],[15,'Caballo',"l' U' l L' U' L U l' U l"],[16,'Caballo',"r U r' R U R' U' r U' r'"],
+[29,'Raro',"R U R' U' R U' R' F' U' F R U R'"],[30,'Raro',"F R' F R2 U' R' U' R U R' F2"],[41,'Raro',"R U R' U R U2 R' F R U R' U' F'"],[42,'Raro',"R' U' R U' R' U2 R F R U R' U' F'"],
+[33,'T',"R U R' U' R' F R F'"],[45,'T',"F R U R' U' F'"],
+[34,'C',"R U R2 U' R' F R U R U' F'"],[46,'C',"R' U' R' F R F' U R"],
+[47,'L',"R' U' R' F R F' R' F R F' U R"],[48,'L',"F R U R' U' R U R' U' F'"],[49,'L',"r U' r2 U r2 U r2 U' r"],[50,'L',"r' U r2 U' r2 U' r2 U r'"],
+[53,'L',"l' U2 L U L' U' L U L' U l"],[54,'L',"r U2 R' U' R U R' U' R U' r'"],
+];
+const PLL=[
+['H','Solo aristas',"M2 U M2 U2 M2 U M2"],['Ua','Solo aristas',"M2 U M U2 M' U M2"],['Ub','Solo aristas',"M2 U' M U2 M' U' M2"],['Z','Solo aristas',"M' U M2 U M2 U M' U2 M2"],
+['Aa','Solo esquinas',"x L2 D2 L' U' L D2 L' U L' x'"],['Ab','Solo esquinas',"x R2 D2 R U R' D2 R U' R x'"],['E','Solo esquinas',"x' L' U L D' L' U' L D L' U' L D' L' U L D x"],
+['T','Intercambio adyacente',"R U R' U' R' F R2 U' R' U' R U R' F'"],['F','Intercambio adyacente',"R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"],
+['Ja','Intercambio adyacente',"R' U L' U2 R U' R' U2 R L"],['Jb','Intercambio adyacente',"R U R' F' R U R' U' R' F R2 U' R'"],
+['Ra','Intercambio adyacente',"R U' R' U' R U R D R' U' R D' R' U2 R'"],['Rb','Intercambio adyacente',"R2 F R U R U' R' F' R U2 R' U2 R"],
+['V','Intercambio diagonal',"R' U R' U' y R' F' R2 U' R' U R' F R F"],['Y','Intercambio diagonal',"F R U' R' U' R U R' F' R U R' U' R' F R F'"],
+['Na','Intercambio diagonal',"R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"],['Nb','Intercambio diagonal',"R' U R U' R' F' U' F R U R' F R' F' R U' R"],
+['Ga','G',"R2 U R' U R' U' R U' R2 U' D R' U R D'"],['Gb','G',"R' U' R U D' R2 U R' U R U' R U' R2 D"],
+['Gc','G',"R2 U' R U' R U R' U R2 U D' R U' R' D"],['Gd','G',"R U R' U' D R2 U' R U' R' U R' U R2 D'"],
+];
+const NICK={21:'H, doble sune',22:'Pi, bruno',23:'faros',24:'chameleon',25:'bowtie',26:'antisune',27:'sune',57:'H con M',45:'T',44:'P',33:'T',37:'pez'};
+
+/* ---------- 3×3 simulator (3D stickers) ---------- */
+const ROT=[v=>[v[0],-v[2],v[1]],v=>[v[2],v[1],-v[0]],v=>[-v[1],v[0],v[2]]]; // +90° about x, y, z
+const FACE={R:[0,1],L:[0,-1],U:[1,1],D:[1,-1],F:[2,1],B:[2,-1]};
+const NORM={U:[0,1,0],D:[0,-1,0],R:[1,0,0],L:[-1,0,0],F:[0,0,1],B:[0,0,-1]};
+function parse(alg){
+  return alg.replace(/[()]/g,' ').trim().split(/\s+/).filter(Boolean).map(tok=>{
+    const m=tok.match(/^([RLUDFBrludfbMESxyz])(w?)(\d*)('?)$/);if(!m)throw new Error('Movimiento desconocido: '+tok);
+    let [,f,w,num,pr]=m,t=(num?+num:1)*(pr?-1:1),a,s,sel;
+    if('xyz'.includes(f)){a='xyz'.indexOf(f);s=1;sel=()=>true}
+    else if('MES'.includes(f)){a={M:0,E:1,S:2}[f];s=f==='S'?1:-1;sel=c=>c[a]===0}
+    else{const wide=w||f===f.toLowerCase();[a,s]=FACE[f.toUpperCase()];sel=wide?c=>s*c[a]>=0:c=>s*c[a]===1}
+    return {a,r:((-s*t)%4+4)%4,sel,tok};
+  });
+}
+const invert=ms=>ms.slice().reverse().map(m=>({...m,r:(4-m.r)%4}));
+function solved(){
+  const st=[];
+  for(const f in NORM){const nr=NORM[f],a=nr.findIndex(x=>x),o=[0,1,2].filter(k=>k!==a);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=[0,0,0];c[a]=nr[a];c[o[0]]=i;c[o[1]]=j;st.push({c,nr:[...nr],f,home:[...c]})}}
+  return st;
+}
+function apply(st,ms){for(const m of ms)for(const x of st)if(m.sel(x.c))for(let k=0;k<m.r;k++){x.c=ROT[m.a](x.c);x.nr=ROT[m.a](x.nr)}return st}
+const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+// Algs with rotations leave the whole cube turned: undo that so centers are home again.
+const WHOLE=(()=>{const out=[[]];const seen=new Set(['1,0,0|0,1,0']);const q=[[]];
+  const key=seq=>{let x=[1,0,0],y=[0,1,0];for(const a of seq){x=ROT[a](x);y=ROT[a](y)}return x+'|'+y};
+  while(q.length){const s=q.shift();for(const a of [0,1,2]){const n=[...s,a],k=key(n);if(!seen.has(k)){seen.add(k);out.push(n);q.push(n)}}}return out})();
+function normalize(st){
+  const isCenter=x=>x.c.filter(v=>v===0).length===2;
+  for(const seq of WHOLE){
+    const ok=st.filter(isCenter).every(x=>{let n=x.nr;for(const a of seq)n=ROT[a](n);return eq(n,NORM[x.f])});
+    if(ok){for(const x of st)for(const a of seq){x.c=ROT[a](x.c);x.nr=ROT[a](x.nr)}return st}
+  }
+  throw new Error('no orientation');
+}
+function caseOf(alg){return normalize(apply(solved(),invert(parse(alg))))}
+
+/* ---------- drawing: top view with the side stickers of the top layer ---------- */
+const COL={U:'#ffd23f',D:'#f4f4f0',F:'#2fbf55',B:'#2f6fe0',R:'#ff8c2a',L:'#e5383b'};
+function draw(st,kind){
+  const top=st.filter(x=>x.c[1]===1);let r='';
+  const off='color-mix(in srgb,var(--sub) 45%,var(--bg))';
+  const fill=x=>kind==='oll'?(x.f==='U'?COL.U:off):COL[x.f];
+  for(const x of top){
+    const [cx,,cz]=x.c,col=cx+1,row=cz+1;
+    if(x.nr[1]===1)r+=`<rect x="${1+col*1.05+.04}" y="${1+row*1.05+.04}" width=".92" height=".92" rx=".14" fill="${fill(x)}"/>`;
+    else{
+      if(kind==='oll'&&x.f!=='U')continue;
+      const t=.26,g=.12;let X,Y,W,H;
+      if(x.nr[2]===1){X=1+col*1.05+.04;Y=1+3.15+g;W=.92;H=t}
+      else if(x.nr[2]===-1){X=1+col*1.05+.04;Y=1-g-t;W=.92;H=t}
+      else if(x.nr[0]===1){X=1+3.15+g;Y=1+row*1.05+.04;W=t;H=.92}
+      else{X=1-g-t;Y=1+row*1.05+.04;W=t;H=.92}
+      r+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx=".08" fill="${fill(x)}"/>`;
+    }
+  }
+  if(kind==='pll')r+=arrows(top);
+  return `<svg viewBox="0 0 5.15 5.15" aria-hidden="true">${r}</svg>`;
+}
+// Arrow from where a piece is now to where it has to go; swaps get one double-headed line.
+function arrows(top){
+  const up=top.filter(x=>x.nr[1]===1&&!(x.c[0]===0&&x.c[2]===0)),moves=[];
+  for(const x of up)if(!eq(x.c,x.home))moves.push([x.c,x.home]);
+  const P=c=>[1+(c[0]+1)*1.05+.5,1+(c[2]+1)*1.05+.5],done=new Set();let s='';
+  const k=c=>c.join();
+  for(const [from,to] of moves){
+    if(done.has(k(from)+'>'+k(to)))continue;
+    const back=moves.find(m=>eq(m[0],to)&&eq(m[1],from));
+    if(back)done.add(k(to)+'>'+k(from));
+    let [x1,y1]=P(from),[x2,y2]=P(to);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,sh=.3;
+    x1+=ux*sh;y1+=uy*sh;x2-=ux*sh;y2-=uy*sh;
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14161f" stroke-width=".11" stroke-linecap="round" marker-end="url(#ah)"${back?' marker-start="url(#ah)"':''}/>`;
+  }
+  return `<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14161f"/></marker></defs>${s}`;
+}
+
+/* ---------- build the catalogue once ---------- */
+const CASES=[
+  ...OLL.map(([n,g,alg])=>({id:'oll'+n,set:'oll',name:'OLL '+n,num:n,g,alg})),
+  ...PLL.map(([n,g,alg])=>({id:'pll'+n,set:'pll',name:n+' perm',num:n,g,alg})),
+];
+for(const c of CASES){try{c.svg=draw(caseOf(c.alg),c.set)}catch(e){c.svg='';console.error(c.name,e)}}
+
+/* ---------- state & render ---------- */
+let learned=store.get('volteo.algs',{}),ui=Object.assign({tab:'all',flt:'all'},store.get('volteo.algs.ui',{}));
+const saveL=()=>store.set('volteo.algs',learned);
+function progress(){
+  const cnt=set=>CASES.filter(c=>(!set||c.set===set)&&learned[c.id]).length;
+  for(const [k,set,tot] of [['all',null,78],['oll','oll',57],['pll','pll',21]]){
+    const n=cnt(set),p=Math.round(n/tot*100);
+    $('#p-'+k).innerHTML=`${p}%<small>${n}/${tot}</small>`;$('#b-'+k).style.transform=`scaleX(${n/tot})`;
+  }
+}
+function render(){
+  $$('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.tab));
+  $$('#flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.flt));
+  const q=$('#q').value.trim().toLowerCase();
+  const list=CASES.filter(c=>(ui.tab==='all'||c.set===ui.tab)&&(ui.flt==='all'||(ui.flt==='done')===!!learned[c.id])&&
+    (!q||(c.name+' '+c.num+' '+c.g+' '+(NICK[c.num]||'')+' '+c.alg).toLowerCase().includes(q)));
+  if(!list.length){$('#out').innerHTML='<p class="empty">Nada que mostrar con este filtro.</p>';return}
+  const groups=[];for(const c of list){const key=c.set+'|'+c.g;let g=groups.find(x=>x.key===key);if(!g)groups.push(g={key,set:c.set,g:c.g,items:[]});g.items.push(c)}
+  $('#out').innerHTML=groups.map(g=>{
+    const all=CASES.filter(c=>c.set===g.set&&c.g===g.g),dn=all.filter(c=>learned[c.id]).length;
+    return `<h2>${g.set.toUpperCase()} · ${g.g}<small>${dn}/${all.length}</small></h2><div class="grid">${g.items.map(c=>`
+      <article class="case${learned[c.id]?' done':''}" data-id="${c.id}">
+        <div class="top"><span class="nm">${c.name}</span><span class="grp">${NICK[c.num]&&c.set==='oll'?NICK[c.num]:''}</span></div>
+        ${c.svg}
+        <button type="button" class="alg" title="Copiar">${c.alg}</button>
+        <label class="chk"><input type="checkbox"${learned[c.id]?' checked':''}> aprendido</label>
+      </article>`).join('')}</div>`;
+  }).join('');
+}
+$('#out').addEventListener('change',e=>{
+  const card=e.target.closest('.case');if(!card)return;const id=card.dataset.id;
+  if(e.target.checked)learned[id]=Date.now();else delete learned[id];
+  saveL();progress();card.classList.toggle('done',e.target.checked);
+  if(ui.flt!=='all')setTimeout(render,250);
+  else{const h=card.closest('.grid').previousElementSibling.querySelector('small'),c=CASES.find(x=>x.id===id),all=CASES.filter(x=>x.set===c.set&&x.g===c.g);h.textContent=all.filter(x=>learned[x.id]).length+'/'+all.length}
+});
+$('#out').addEventListener('click',e=>{const b=e.target.closest('.alg');if(!b)return;navigator.clipboard?.writeText(b.textContent).then(()=>toast('Copiado: '+b.textContent))});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
+$$('#tab button').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.v;store.set('volteo.algs.ui',ui);render()});
+$$('#flt button').forEach(b=>b.onclick=()=>{ui.flt=b.dataset.v;store.set('volteo.algs.ui',ui);render()});
+$('#q').addEventListener('input',render);
+addEventListener('storage',e=>{if(e.key==='volteo.algs'){learned=store.get('volteo.algs',{});progress();render()}});
+progress();render();
+</script>
+</body>
+</html>
