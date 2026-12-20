@@ -46,6 +46,7 @@ a.mark:hover::after,a.mark:focus-visible::after{opacity:1;transform:translate(0,
 .hdr-r{margin-left:auto;display:flex;gap:18px}
 .ghost{padding:6px 2px;color:var(--sub);transition:color .2s}
 .ghost:hover{color:var(--text)}
+#b-insp[aria-pressed="true"]{color:var(--accent)}
 
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--alt);border-radius:12px;padding:4px;gap:2px;transition:background-color .45s}
 .seg button{padding:6px 11px;border-radius:9px;color:var(--sub);transition:color .18s,background .18s;white-space:nowrap}
@@ -173,6 +174,7 @@ dialog input[type=text]{width:100%;background:var(--bg);border:1px solid var(--l
     <a class="mark" href="../">volteo<b>.</b></a>
     <div class="seg" id="puz" role="group" aria-label="Puzle"></div>
     <div class="hdr-r">
+      <button class="ghost" id="b-insp" type="button" aria-pressed="true" title="Activar o desactivar la inspección de 15 s (I)">inspección: sí</button>
       <button class="ghost" id="b-set" type="button">ajustes</button>
     </div>
   </div>
@@ -207,6 +209,7 @@ dialog input[type=text]{width:100%;background:var(--bg);border:1px solid var(--l
         <span><kbd>espacio</kbd> mantén y suelta</span>
         <span><kbd>esc</kbd> cancelar inspección</span>
         <span><kbd>N</kbd> otra mezcla</span>
+        <span><kbd>I</kbd> inspección sí / no</span>
         <span><kbd>Alt</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> OK / +2 / DNF</span>
         <span><kbd>Alt</kbd>+<kbd>Z</kbd> borrar último</span>
       </div>
@@ -629,6 +632,7 @@ addEventListener('keydown',e=>{
     if(s&&['1','2','3'].includes(e.key)){e.preventDefault();s.p=[0,2,-1][+e.key-1];saveData();renderAll();if(state==='idle')timeEl.textContent=fmtS(s);return}
     if(s&&(e.key==='z'||e.key==='Z'||e.code==='KeyZ')){e.preventDefault();if(confirm('¿Borrar el último tiempo?')){sess().solves.pop();saveData();justSolved=false;renderAll();showIdle()}return}
   }
+  if(state==='idle'&&(e.key==='i'||e.key==='I')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleInsp();return}
   if(state==='idle'&&(e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)newScr();
 });
 addEventListener('keyup',e=>{
@@ -658,7 +662,11 @@ function parseTyped(v){
 }
 $('#manual').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=parseTyped(e.target.value);
   if(!r){flash('No entiendo ese tiempo');return}e.target.value='';addSolve(r.t,r.p);$('#manual').focus()});
-function applyInputMode(){pad.classList.toggle('typed',cfg.input==='typed');pad.style.cursor=cfg.input==='typed'?'default':''}
+function syncInsp(){const on=cfg.insp==='1',b=$('#b-insp');b.setAttribute('aria-pressed',on);b.textContent='inspección: '+(on?'sí':'no');
+  b.title=PUZ[sess().puzzle].noInsp?'En BLD nunca hay inspección':'Activar o desactivar la inspección de 15 s (I)'}
+function toggleInsp(){if(state!=='idle')return;cfg.insp=cfg.insp==='1'?'0':'1';saveCfg();syncInsp();syncSet();$('#sub').textContent=subIdle()}
+$('#b-insp').onclick=e=>{toggleInsp();e.currentTarget.blur()};
+function applyInputMode(){syncInsp();pad.classList.toggle('typed',cfg.input==='typed');pad.style.cursor=cfg.input==='typed'?'default':''}
 
 $('#b-next').onclick=e=>{newScr();e.currentTarget.blur()};
 $('#b-prev').onclick=e=>{if(prevScr){[scr,prevScr]=[prevScr,null];showScr()}e.currentTarget.blur()};
