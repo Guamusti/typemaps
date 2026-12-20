@@ -8,6 +8,8 @@ Tres juegos estáticos, sin dependencias ni compilación:
 - `mapeo/juegos.html`: reto diario y minijuegos (más o menos, siluetas, capitales, ordenar, cadena de fronteras, pistas, bandera → mapa y tres de mapas históricos).
 - `mapeo/banderas.html`: test de banderas, actuales por continente e históricas (antes Ondeo; `ondeo/` redirige aquí).
 
+- `volteo/`: cronómetro de speedcubing (sustituto de csTimer): mezclas, inspección WCA, medias, sesiones e importación de csTimer.
+
 `index.html` es el índice que enlaza a los tres.
 
 Fronteras actuales: Natural Earth. Fronteras históricas: [historical-basemaps](https://github.com/aourednik/historical-basemaps) de André Ourednik (GPL-3.0).
