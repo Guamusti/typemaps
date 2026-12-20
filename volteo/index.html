@@ -36,6 +36,9 @@ header,main{position:relative;z-index:1}
 
 .chrome{transition:opacity .35s ease}
 .timing .chrome{opacity:0;pointer-events:none}
+/* while solving, the pad becomes the whole viewport so the time sits dead center */
+.timing #pad{position:fixed;inset:0;z-index:5;min-height:0}
+.timing #sub{display:none}
 
 header .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding-top:26px;padding-bottom:10px}
 .mark{font-family:var(--display);font-style:italic;font-size:38px;line-height:1;letter-spacing:-.01em;color:var(--text);text-decoration:none;position:relative}
